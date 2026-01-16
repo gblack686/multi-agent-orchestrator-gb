@@ -25,6 +25,10 @@
           },
           {
             "type": "command",
+            "command": "uv run $CLAUDE_PROJECT_DIR/.claude/hooks/obsidian-sync-hook.py"
+          },
+          {
+            "type": "command",
             "command": "uv run $CLAUDE_PROJECT_DIR/.claude/hooks/send_event.py --source-app agent-experts --event-type PostToolUse --summarize"
           }
         ]
@@ -100,5 +104,37 @@
         ]
       }
     ]
+  },
+  "obsidianSync": {
+    "enabled": true,
+    "dryRun": true,
+    "claudeDir": "$CLAUDE_PROJECT_DIR/.claude",
+    "obsidianPath": "C:\\Users\\gblac\\OneDrive\\Desktop\\obsidian\\Gbautomation\\AI-Agent-KB",
+    "syncPriority": [
+      "hooks",
+      "commands",
+      "agents",
+      "skills"
+    ],
+    "logPath": "$CLAUDE_PROJECT_DIR/logs/obsidian-sync.json",
+    "cachePath": "$CLAUDE_PROJECT_DIR/.cache/scryfall",
+    "mtgLookup": {
+      "enabled": true,
+      "categories": {
+        "logging": "blue",
+        "security": "black",
+        "automation": "red",
+        "integration": "green",
+        "analysis": "blue",
+        "generation": "white",
+        "testing": "green",
+        "monitoring": "blue",
+        "validation": "white",
+        "notification": "red",
+        "context": "black",
+        "lifecycle": "green",
+        "input": "colorless"
+      }
+    }
   }
 }
