@@ -64,7 +64,6 @@ from claude_agent_sdk import (
     ResultMessage,
 )
 
-
 def get_orchestrator_tools() -> List[str]:
     """
     Get orchestrator management tool signatures in TypeScript format.
@@ -577,29 +576,116 @@ class OrchestratorService:
             await self.ws_manager.set_typing_indicator(orchestrator_agent_id, True)
 
             # Create Claude SDK client with hooks
+            self.logger.debug("[ORCHESTRATOR EXECUTION] Creating ClaudeAgentOptions...")
             options = self._create_claude_agent_options(orchestrator_agent_id)
+            self.logger.debug("[ORCHESTRATOR EXECUTION] Options created successfully")
 
+            # Use standard SDK transport (SubprocessCLITransport) - works in WSL
+            self.logger.debug("[ORCHESTRATOR EXECUTION] Entering ClaudeSDKClient context manager...")
             async with ClaudeSDKClient(options=options) as client:
+                self.logger.debug("[ORCHESTRATOR EXECUTION] Inside ClaudeSDKClient context, client ready")
                 # Track execution state for interrupt support
                 async with self._execution_lock:
                     self.active_client = client
                     self.is_executing = True
+                self.logger.debug("[ORCHESTRATOR EXECUTION] Set execution state, client tracked")
 
                 # Send user's prompt
+                self.logger.debug(f"[ORCHESTRATOR EXECUTION] Sending query: {user_message[:100]}...")
                 await client.query(user_message)
+                self.logger.debug("[ORCHESTRATOR EXECUTION] Query sent successfully, waiting for response...")
 
                 # Iterate through ALL messages (THE CORE LOOP)
+                self.logger.debug("[ORCHESTRATOR EXECUTION] Starting to receive response messages...")
                 async for message in client.receive_response():
+                    self.logger.debug(f"[ORCHESTRATOR EXECUTION] Received message type: {type(message).__name__}")
 
                     # Handle SystemMessage (informational, not agent output)
                     if isinstance(message, SystemMessage):
                         subtype = getattr(message, "subtype", "unknown")
                         data = getattr(message, "data", {})
-                        self.logger.warning(
+                        self.logger.debug(
                             f"[OrchestratorService] SystemMessage received:\n"
                             f"  Subtype: {subtype}\n"
                             f"  Data: {data}\n"
                         )
+
+                        # Handle streaming events from SDK transport
+                        if subtype == "content_block_delta":
+                            # Extract text delta from streaming event
+                            delta = data.get("delta", {})
+                            text_chunk = delta.get("text", "")
+                            if text_chunk:
+                                response_text += text_chunk
+
+                                # Stream chunk to frontend
+                                await self.ws_manager.broadcast(
+                                    {
+                                        "type": "chat_stream",
+                                        "chunk": text_chunk,
+                                        "is_complete": False,
+                                    }
+                                )
+                                self.logger.debug(f"Streamed text chunk: {text_chunk[:50]}...")
+                            continue
+
+                        elif subtype == "message_stop":
+                            # Final message - save complete response to database
+                            if response_text:
+                                try:
+                                    message_id = await insert_chat_message(
+                                        orchestrator_agent_id=orch_uuid,
+                                        sender_type="orchestrator",
+                                        receiver_type="user",
+                                        message=response_text,
+                                        agent_id=None,
+                                        metadata={"type": "complete_response"},
+                                    )
+
+                                    # Generate AI summary in background
+                                    asyncio.create_task(
+                                        self._summarize_and_update_chat(
+                                            message_id, response_text
+                                        )
+                                    )
+
+                                    # Broadcast complete message to event stream
+                                    await self.ws_manager.broadcast(
+                                        {
+                                            "type": "orchestrator_chat",
+                                            "message": {
+                                                "id": str(message_id),
+                                                "orchestrator_agent_id": str(orch_uuid),
+                                                "sender_type": "orchestrator",
+                                                "receiver_type": "user",
+                                                "message": response_text,
+                                                "agent_id": None,
+                                                "metadata": {"type": "complete_response"},
+                                                "timestamp": datetime.now().isoformat(),
+                                            },
+                                        }
+                                    )
+                                    self.logger.info(f"Complete response saved: {len(response_text)} chars")
+                                except Exception as e:
+                                    self.logger.error(f"Failed to save complete response: {e}")
+                            continue
+
+                        elif subtype == "message_delta":
+                            # Extract usage information from message_delta
+                            usage = data.get("usage", {})
+                            if usage:
+                                output_tokens = usage.get("output_tokens", 0)
+                                if output_tokens > 0:
+                                    # Store for later cost calculation
+                                    if not hasattr(self, '_streaming_output_tokens'):
+                                        self._streaming_output_tokens = 0
+                                    self._streaming_output_tokens = output_tokens
+                                    self.logger.debug(f"Captured output_tokens from message_delta: {output_tokens}")
+                            continue
+
+                        elif subtype in ["message_start", "content_block_start", "content_block_stop"]:
+                            # Skip other streaming events - they're structural, not content
+                            continue
 
                         # NEW: Store SystemMessage data in orchestrator metadata (ONCE per boot)
                         if not self._system_message_captured:
@@ -900,6 +986,33 @@ class OrchestratorService:
                 # Fall back to usage cost if top-level is None/0.0
                 if cost_usd == 0.0:
                     cost_usd = getattr(usage_data, "total_cost_usd", 0.0)
+
+        # Fallback: Use streaming tokens if no ResultMessage
+        if output_tokens == 0 and hasattr(self, '_streaming_output_tokens'):
+            output_tokens = self._streaming_output_tokens
+            # Estimate input tokens (~4 chars per token for system prompt + user message)
+            system_prompt_len = len(options.system_prompt or "") if options else 0
+            user_message_len = len(user_message or "")
+            input_tokens = (system_prompt_len + user_message_len) // 4
+            self.logger.debug(f"Using streaming tokens: input={input_tokens} (estimated), output={output_tokens}")
+
+            # Calculate cost for Haiku model ($0.25 / 1M input, $1.25 / 1M output)
+            # or estimate based on model
+            model = options.model if options else "claude-haiku-4-5-20251001"
+            if "haiku" in model.lower():
+                cost_usd = (input_tokens * 0.25 / 1_000_000) + (output_tokens * 1.25 / 1_000_000)
+            elif "sonnet" in model.lower():
+                cost_usd = (input_tokens * 3.0 / 1_000_000) + (output_tokens * 15.0 / 1_000_000)
+            elif "opus" in model.lower():
+                cost_usd = (input_tokens * 15.0 / 1_000_000) + (output_tokens * 75.0 / 1_000_000)
+            else:
+                # Default to Haiku pricing
+                cost_usd = (input_tokens * 0.25 / 1_000_000) + (output_tokens * 1.25 / 1_000_000)
+
+            self.logger.debug(f"Calculated cost for {model}: ${cost_usd:.6f}")
+
+            # Clear the streaming tokens for next request
+            self._streaming_output_tokens = 0
 
         # Log what we're about to update
         self.logger.debug(

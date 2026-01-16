@@ -502,12 +502,26 @@ async def send_chat(request: SendChatRequest):
         service: OrchestratorService = app.state.orchestrator_service
 
         # Process message asynchronously (streaming via WebSocket)
-        asyncio.create_task(
+        # Add done callback to catch any unhandled exceptions in the background task
+        task = asyncio.create_task(
             service.process_user_message(
                 user_message=request.message,
                 orchestrator_agent_id=request.orchestrator_agent_id,
             )
         )
+
+        # Add callback to log task completion/failure
+        def task_done_callback(t: asyncio.Task):
+            try:
+                exception = t.exception()
+                if exception:
+                    logger.error(f"❌ process_user_message task failed with exception: {exception}", exc_info=exception)
+                else:
+                    logger.debug("✅ process_user_message task completed successfully")
+            except Exception as e:
+                logger.error(f"❌ Error in task_done_callback: {e}", exc_info=True)
+
+        task.add_done_callback(task_done_callback)
 
         logger.http_request("POST", "/send_chat", 200)
         return {

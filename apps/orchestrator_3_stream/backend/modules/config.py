@@ -87,7 +87,7 @@ CORS_ORIGINS = os.getenv(
 # ============================================================================
 
 # Default model for agents (Opus is the primary model)
-DEFAULT_MODEL = "claude-opus-4-5-20251101"
+DEFAULT_MODEL = "claude-haiku-4-5-20251001"  # TEMP: Testing if Opus is causing timeout
 
 FAST_MODEL = "claude-haiku-4-5-20251001"
 

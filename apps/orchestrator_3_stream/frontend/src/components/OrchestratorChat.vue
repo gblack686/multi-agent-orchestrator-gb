@@ -163,9 +163,20 @@ const currentWidthLabel = computed(() => {
   return labels[store.chatWidth];
 });
 
+// Smart cost formatter - shows more precision for small values
+const formatCost = (cost: number): string => {
+  if (cost < 0.01) {
+    return cost.toFixed(4);
+  } else if (cost < 1) {
+    return cost.toFixed(3);
+  } else {
+    return cost.toFixed(2);
+  }
+};
+
 // Orchestrator cost display (from store)
 const orchestratorCost = computed(() => {
-  return (store.orchestratorAgent?.total_cost ?? 0).toFixed(2);
+  return formatCost(store.orchestratorAgent?.total_cost ?? 0);
 });
 
 // Context window display (200k for Claude Sonnet 4.5)

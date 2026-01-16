@@ -23,7 +23,7 @@ import os
 from pathlib import Path
 from typing import Any, Optional, Dict
 
-from claude_agent_sdk import query, ClaudeAgentOptions, AssistantMessage, TextBlock
+from anthropic import AsyncAnthropic
 
 from .logger import OrchestratorLogger
 
@@ -56,7 +56,7 @@ async def fast_claude_query(
     Execute a fast, single-shot Claude query without session management.
 
     This is for stateless operations where you don't need conversation history.
-    Uses the Claude Agent SDK's query() function for one-off interactions.
+    Uses direct Anthropic API calls for simple, fast operations.
 
     Uses Claude Haiku by default for speed and cost efficiency. Perfect for
     summarization, quick analysis, name generation, and other simple tasks.
@@ -67,7 +67,7 @@ async def fast_claude_query(
         system_prompt: Optional system prompt to guide Claude's behavior
 
     Returns:
-        Text response from Claude (first TextBlock content)
+        Text response from Claude
 
     Raises:
         Exception: If API call fails (logged and re-raised)
@@ -82,7 +82,7 @@ async def fast_claude_query(
 
     Note:
         - No conversation history is maintained
-        - Each call creates a fresh session via query()
+        - Each call makes a direct API request
         - Suitable for stateless operations only
         - Falls back to empty string on API errors
     """
@@ -92,30 +92,31 @@ async def fast_claude_query(
             f"prompt_length={len(prompt)}"
         )
 
-        # Use Claude Agent SDK's query() function for one-off interactions
-        # Pass ANTHROPIC_API_KEY explicitly to ensure subprocess has access
-        env_vars = {}
-        if "ANTHROPIC_API_KEY" in os.environ:
-            env_vars["ANTHROPIC_API_KEY"] = os.environ["ANTHROPIC_API_KEY"]
+        # Use direct Anthropic API for fast queries (bypasses subprocess issues)
+        api_key = os.environ.get("ANTHROPIC_API_KEY")
+        if not api_key:
+            logger.error("ANTHROPIC_API_KEY not set")
+            return ""
 
-        options = ClaudeAgentOptions(
+        client = AsyncAnthropic(api_key=api_key)
+
+        # Make direct API call
+        response = await client.messages.create(
             model=model,
-            system_prompt=system_prompt,
-            permission_mode="bypassPermissions",  # No user interaction needed
-            env=env_vars,  # Ensure API key is available to subprocess
+            max_tokens=1024,  # Sufficient for summaries
+            system=system_prompt if system_prompt else None,
+            messages=[{"role": "user", "content": prompt}]
         )
 
+        # Extract text from response
         response_text = ""
-
-        # Query returns an async generator of messages
-        async for message in query(prompt=prompt, options=options):
-            if isinstance(message, AssistantMessage):
-                # Extract text from TextBlocks
-                for block in message.content:
-                    if isinstance(block, TextBlock):
-                        response_text += block.text
+        for block in response.content:
+            if hasattr(block, 'text'):
+                response_text += block.text
 
         logger.debug(f"Fast query completed, response_length={len(response_text)}")
+
+        await client.close()
 
         return response_text.strip()
 

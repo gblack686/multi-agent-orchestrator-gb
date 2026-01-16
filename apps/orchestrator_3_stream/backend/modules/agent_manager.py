@@ -27,7 +27,6 @@ from claude_agent_sdk import (
     create_sdk_mcp_server,
     HookMatcher,
 )
-
 from .database import (
     create_agent,
     get_agent,
@@ -959,6 +958,7 @@ class AgentManager:
                 setting_sources=["project"],  # Load CLAUDE.md and slash commands
             )
 
+            # Use standard SDK transport (works in WSL)
             async with ClaudeSDKClient(options=options) as client:
                 # Load initialization prompt from file
                 init_prompt_path = Path(config.BACKEND_DIR) / "prompts" / "command_level_agent_init_user_prompt.md"
@@ -1088,7 +1088,7 @@ class AgentManager:
                 str(agent_id), "idle", "executing"
             )
 
-            # Execute agent
+            # Use standard SDK transport (works in WSL)
             async with ClaudeSDKClient(options=options) as client:
                 # Track in active clients for interrupt
                 with self.active_clients_lock:

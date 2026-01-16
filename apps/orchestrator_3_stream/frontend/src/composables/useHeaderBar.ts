@@ -119,24 +119,40 @@ export function useHeaderBar() {
   }))
 
   /**
-   * Formatted total combined cost string with 2 decimal places
+   * Smart cost formatter - shows more precision for small values
+   * < $0.01: 4 decimal places (e.g., $0.0012)
+   * < $1.00: 3 decimal places (e.g., $0.123)
+   * >= $1.00: 2 decimal places (e.g., $1.23)
+   */
+  const formatCost = (cost: number): string => {
+    if (cost < 0.01) {
+      return cost.toFixed(4)
+    } else if (cost < 1) {
+      return cost.toFixed(3)
+    } else {
+      return cost.toFixed(2)
+    }
+  }
+
+  /**
+   * Formatted total combined cost string with smart precision
    */
   const formattedCost = computed(() => {
-    return totalCombinedCost.value.toFixed(2)
+    return formatCost(totalCombinedCost.value)
   })
 
   /**
-   * Formatted orchestrator cost with 2 decimal places
+   * Formatted orchestrator cost with smart precision
    */
   const formattedOrchestratorCost = computed(() => {
-    return orchestratorCost.value.toFixed(2)
+    return formatCost(orchestratorCost.value)
   })
 
   /**
-   * Formatted total agent cost with 2 decimal places
+   * Formatted total agent cost with smart precision
    */
   const formattedAgentsCost = computed(() => {
-    return totalAgentCost.value.toFixed(2)
+    return formatCost(totalAgentCost.value)
   })
 
   /**

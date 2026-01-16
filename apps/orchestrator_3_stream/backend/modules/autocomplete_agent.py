@@ -4,6 +4,7 @@ import yaml
 import json
 import time
 import uuid
+import os
 from claude_agent_sdk import (
     ClaudeSDKClient,
     ClaudeAgentOptions,
@@ -60,8 +61,8 @@ class AutocompleteAgent:
         self.system_prompt_template = self._load_prompt_file(self.system_prompt_path)
         self.user_prompt_template = self._load_prompt_file(self.user_prompt_path)
 
-        # Claude Agent SDK client (initialized after expertise check)
-        self.client: Optional[ClaudeSDKClient] = None
+        # Claude Agent SDK options (client created fresh for each query)
+        self.client_options: Optional[ClaudeAgentOptions] = None
 
         # CRITICAL: Type-safe expertise data (Pydantic model)
         self.expertise_data: AutocompleteExpertiseData
@@ -201,9 +202,10 @@ class AutocompleteAgent:
                 "Starting fresh Claude Agent SDK session (no existing session_id)"
             )
 
-        # Create client
-        self.client = ClaudeSDKClient(ClaudeAgentOptions(**options_dict))
-        self.logger.success("Claude Agent SDK client initialized successfully")
+        # Store options for creating client fresh on each query (SDK v0.1.19+ includes Windows fix)
+        # Don't store client instance - create it fresh in context manager to avoid initialization issues
+        self.client_options = ClaudeAgentOptions(**options_dict)
+        self.logger.success("Claude Agent SDK options prepared successfully (SDK v0.1.19)")
 
     def _save_expertise(self):
         """
@@ -480,7 +482,7 @@ class AutocompleteAgent:
 
         # Track execution state for interrupt support
         self.is_executing = True
-        self.active_client = self.client
+        # Note: active_client will be set when we enter the async context manager
 
         # Broadcast autocomplete started event via WebSocket
         if self.ws_manager:
@@ -508,16 +510,13 @@ class AutocompleteAgent:
             self.logger.debug(system_prompt)
             self.logger.debug("=" * 80)
 
-            # Update client system prompt if needed
-            if self.client.options.system_prompt != system_prompt:
-                self.logger.info("System prompt changed, reinitializing client...")
-                # Recreate client with updated system prompt
-                self._init_claude_agent()
-                self.client.options.system_prompt = system_prompt
-                # Update active client reference after reinitialization
-                self.active_client = self.client
+            # Update client options with new system prompt
+            # Fresh client will be created with these options in the context manager
+            if self.client_options.system_prompt != system_prompt:
+                self.logger.info("System prompt changed, updating options...")
+                self.client_options.system_prompt = system_prompt
             else:
-                self.logger.debug("System prompt unchanged, reusing existing client")
+                self.logger.debug("System prompt unchanged, reusing existing options")
 
             # Build user prompt
             user_prompt = self.user_prompt_template.replace("$1", user_input)
@@ -532,11 +531,15 @@ class AutocompleteAgent:
 
             self.logger.info(f"Sending query to Claude Agent SDK...")
 
-            # Send query to Claude Agent SDK with async context manager
-            self.logger.debug("Entering async context manager for Claude SDK client...")
-            async with self.client:
+            # Create fresh client and use it within async context manager
+            # Use standard SDK transport (works in WSL)
+            self.logger.debug("Creating fresh Claude SDK client...")
+            async with ClaudeSDKClient(options=self.client_options) as client:
+                # Track active client for interrupt support
+                self.active_client = client
+
                 self.logger.debug("Claude SDK client connected, sending query...")
-                await self.client.query(user_prompt)
+                await client.query(user_prompt)
 
                 # Collect response text from all AssistantMessage blocks
                 content = ""
@@ -544,7 +547,7 @@ class AutocompleteAgent:
                 message_count = 0
 
                 self.logger.debug("Receiving response from Claude Agent SDK...")
-                async for message in self.client.receive_response():
+                async for message in client.receive_response():
                     message_count += 1
                     message_type = type(message).__name__
 
