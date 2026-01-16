@@ -18,3 +18,13 @@ previous_completions:
 - completion_type: none
   user_input_on_enter: continue.. we may have been cut off
   order: 4
+- completion_type: none
+  user_input_on_enter: di you finish?
+  order: 5
+- completion_type: none
+  user_input_on_enter: continue... wonder what keeps happening where you stop
+  order: 6
+- completion_type: none
+  user_input_on_enter: /question did we finishthe implementation? I didnt see a confirmation
+    message
+  order: 7

@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Log Viewer - Orchestrator</title>
+    <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="header-left">
+                <h1 class="logo">LOG VIEWER</h1>
+                <span class="version">v1.0</span>
+            </div>
+            <div class="header-center">
+                <div class="stats-bar" id="stats-bar">
+                    <div class="stat-item">
+                        <span class="stat-label">Agent Logs</span>
+                        <span class="stat-value" id="stat-agent-logs">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">System Logs</span>
+                        <span class="stat-value" id="stat-system-logs">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Sessions</span>
+                        <span class="stat-value" id="stat-sessions">-</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">ADWs</span>
+                        <span class="stat-value" id="stat-adws">-</span>
+                    </div>
+                    <div class="stat-item error">
+                        <span class="stat-label">Errors (24h)</span>
+                        <span class="stat-value" id="stat-errors">-</span>
+                    </div>
+                </div>
+            </div>
+            <div class="header-right">
+                <label class="auto-refresh-toggle">
+                    <input type="checkbox" id="auto-refresh" checked>
+                    <span>Auto-refresh</span>
+                </label>
+                <button class="btn btn-secondary" id="export-btn">Export</button>
+                <button class="btn btn-icon" id="theme-toggle" title="Toggle theme">
+                    <span class="theme-icon">&#9790;</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- Filter Bar -->
+        <div class="filter-bar">
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>Session</label>
+                    <select id="filter-session" class="filter-select">
+                        <option value="">All Sessions</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>ADW</label>
+                    <select id="filter-adw" class="filter-select">
+                        <option value="">All ADWs</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Agent</label>
+                    <select id="filter-agent" class="filter-select">
+                        <option value="">All Agents</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Event Type</label>
+                    <select id="filter-event-type" class="filter-select">
+                        <option value="">All Types</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Source</label>
+                    <select id="filter-source" class="filter-select">
+                        <option value="">All Sources</option>
+                        <option value="agent_logs">Agent Logs</option>
+                        <option value="system_logs">System Logs</option>
+                    </select>
+                </div>
+                <div class="filter-group">
+                    <label>Level</label>
+                    <select id="filter-level" class="filter-select">
+                        <option value="">All Levels</option>
+                        <option value="DEBUG">DEBUG</option>
+                        <option value="INFO">INFO</option>
+                        <option value="WARNING">WARNING</option>
+                        <option value="ERROR">ERROR</option>
+                    </select>
+                </div>
+            </div>
+            <div class="filter-row">
+                <div class="filter-group">
+                    <label>From</label>
+                    <input type="datetime-local" id="filter-date-from" class="filter-input">
+                </div>
+                <div class="filter-group">
+                    <label>To</label>
+                    <input type="datetime-local" id="filter-date-to" class="filter-input">
+                </div>
+                <div class="filter-group search-group">
+                    <label>Search</label>
+                    <input type="text" id="filter-search" class="filter-input" placeholder="Search content...">
+                </div>
+                <button class="btn btn-primary" id="apply-filters">Apply Filters</button>
+                <button class="btn btn-secondary" id="clear-filters">Clear</button>
+            </div>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Navigation Sidebar -->
+            <aside class="sidebar">
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title" data-toggle="sessions-list">
+                        <span class="toggle-icon">&#9660;</span>
+                        Sessions
+                        <span class="count" id="sessions-count">0</span>
+                    </h3>
+                    <ul class="nav-list" id="sessions-list"></ul>
+                </div>
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title" data-toggle="adws-list">
+                        <span class="toggle-icon">&#9660;</span>
+                        ADWs
+                        <span class="count" id="adws-count">0</span>
+                    </h3>
+                    <ul class="nav-list" id="adws-list"></ul>
+                </div>
+                <div class="sidebar-section">
+                    <h3 class="sidebar-title" data-toggle="agents-list">
+                        <span class="toggle-icon">&#9660;</span>
+                        Agents
+                        <span class="count" id="agents-count">0</span>
+                    </h3>
+                    <ul class="nav-list" id="agents-list"></ul>
+                </div>
+            </aside>
+
+            <!-- Log Entries -->
+            <main class="log-panel">
+                <div class="log-header">
+                    <span class="log-count" id="log-count">Loading...</span>
+                    <div class="pagination" id="pagination"></div>
+                </div>
+                <div class="log-entries" id="log-entries">
+                    <div class="loading-indicator">Loading logs...</div>
+                </div>
+                <div class="log-footer">
+                    <div class="pagination" id="pagination-bottom"></div>
+                </div>
+            </main>
+
+            <!-- Detail Panel -->
+            <aside class="detail-panel" id="detail-panel">
+                <div class="detail-header">
+                    <h3>Log Details</h3>
+                    <button class="btn btn-icon close-detail" id="close-detail">&times;</button>
+                </div>
+                <div class="detail-content" id="detail-content">
+                    <p class="detail-placeholder">Click on a log entry to view details</p>
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Log Entry Template -->
+    <template id="log-entry-template">
+        <div class="log-entry" data-id="" data-source="">
+            <div class="log-entry-header">
+                <span class="log-timestamp"></span>
+                <span class="log-source-badge"></span>
+                <span class="log-type-badge"></span>
+                <span class="log-level-badge"></span>
+            </div>
+            <div class="log-entry-meta">
+                <span class="log-agent"></span>
+                <span class="log-adw"></span>
+                <span class="log-session"></span>
+            </div>
+            <div class="log-entry-content"></div>
+        </div>
+    </template>
+
+    <script src="/static/app.js"></script>
+</body>
+</html>
