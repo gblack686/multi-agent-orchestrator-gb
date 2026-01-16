@@ -5,7 +5,7 @@
  */
 
 import { apiClient } from './api'
-import type { LoadChatRequest, LoadChatResponse, SendChatRequest, SendChatResponse } from '../types'
+import type { LoadChatRequest, LoadChatResponse, SendChatRequest, SendChatResponse, HookSettings, HookSettingsResponse } from '../types'
 import { DEFAULT_CHAT_HISTORY_LIMIT } from '../config/constants'
 
 /**
@@ -217,4 +217,26 @@ export function disconnect(ws: WebSocket): void {
   if (ws.readyState === WebSocket.OPEN) {
     ws.close()
   }
+}
+
+// ═══════════════════════════════════════════════════════════
+// SETTINGS API
+// ═══════════════════════════════════════════════════════════
+
+/**
+ * Get hook settings
+ * Retrieves settings for TTS notifications and other hooks
+ */
+export async function getHookSettings(): Promise<HookSettingsResponse> {
+  const response = await apiClient.get<HookSettingsResponse>('/settings')
+  return response.data
+}
+
+/**
+ * Update hook settings
+ * Updates settings for TTS notifications and other hooks
+ */
+export async function updateHookSettings(settings: HookSettings): Promise<HookSettingsResponse> {
+  const response = await apiClient.post<HookSettingsResponse>('/settings', { settings })
+  return response.data
 }

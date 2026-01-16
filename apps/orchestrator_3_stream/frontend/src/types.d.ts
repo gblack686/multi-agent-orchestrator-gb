@@ -477,3 +477,20 @@ export interface GetAdwSummaryResponse {
   steps: AdwStepSummary[]
   total_events: number
 }
+
+// ═══════════════════════════════════════════════════════════
+// HOOK SETTINGS TYPES
+// ═══════════════════════════════════════════════════════════
+
+export interface HookSettings {
+  ttsNotificationsEnabled: boolean  // Controls TTS announcements + Haiku API calls
+}
+
+export interface HookSettingsResponse {
+  status: string
+  settings: HookSettings
+}
+
+export interface HookSettingsUpdateRequest {
+  settings: Partial<HookSettings>
+}

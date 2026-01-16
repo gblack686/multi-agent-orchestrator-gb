@@ -1,0 +1,378 @@
+/* ═══════════════════════════════════════════════════════════
+   THEME SYSTEM - Multi-theme support via data-theme attribute
+   Orchestrator Frontend Theme Definitions
+   ═══════════════════════════════════════════════════════════ */
+
+/* Google Fonts for GB Automation theme */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&display=swap');
+
+/* ═══════════════════════════════════════════════════════════
+   DARK THEME (Default) - Cyan/teal accents
+   ═══════════════════════════════════════════════════════════ */
+:root,
+[data-theme="dark"] {
+  /* Base Colors */
+  --bg-primary: #0a0a0a;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #2a2a2a;
+  --bg-quaternary: #1e1e1e;
+
+  /* Text Colors */
+  --text-primary: #ffffff;
+  --text-secondary: #b0b0b0;
+  --text-muted: #6b7280;
+  --text-dim: #4b5563;
+
+  /* Accent Colors */
+  --accent-primary: #06b6d4;
+  --accent-secondary: #14b8a6;
+  --accent-hover: #0891b2;
+  --accent-deep: #0e7490;
+
+  /* Agent Sidebar Colors */
+  --agent-bg: #2d1b4e;
+  --agent-hover: #3d2b5e;
+  --agent-active: #a855f7;
+
+  /* Status Colors */
+  --status-success: #10b981;
+  --status-error: #ef4444;
+  --status-warning: #f59e0b;
+  --status-info: #3b82f6;
+  --status-debug: #8b5cf6;
+
+  /* Border & Divider */
+  --border-color: #333333;
+  --border-light: #404040;
+  --divider: #2a2a2a;
+
+  /* Chat Bubbles */
+  --chat-user-bg: #1e3a5f;
+  --chat-orch-bg: #2a2a2a;
+  --chat-input-bg: #1a1a1a;
+
+  /* Shadows */
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.5);
+
+  /* Typography */
+  --font-headline: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+
+  /* Effects */
+  --glass-bg: rgba(26, 26, 26, 0.8);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --glass-blur: blur(12px);
+
+  /* Theme-specific focus ring */
+  --focus-ring: rgba(6, 182, 212, 0.3);
+
+  /* Code styling */
+  --code-bg: rgba(6, 182, 212, 0.1);
+  --code-border: rgba(6, 182, 212, 0.2);
+  --code-block-bg: rgba(0, 0, 0, 0.4);
+
+  /* Blockquote styling */
+  --blockquote-bg: rgba(6, 182, 212, 0.05);
+
+  /* Selection */
+  --selection-bg: #06b6d4;
+  --selection-text: white;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GB AUTOMATION THEME (Light) - Warm cream with terracotta
+   ═══════════════════════════════════════════════════════════ */
+[data-theme="gb-automation"] {
+  /* Base Colors */
+  --bg-primary: #F3F1E7;
+  --bg-secondary: #E6E4D9;
+  --bg-tertiary: #D6D4C8;
+  --bg-quaternary: #EBE9DE;
+
+  /* Text Colors */
+  --text-primary: #191919;
+  --text-secondary: #5C5C5C;
+  --text-muted: #8C8A84;
+  --text-dim: #A5A39D;
+
+  /* Accent Colors */
+  --accent-primary: #D97757;
+  --accent-secondary: #E08B6D;
+  --accent-hover: #C26D52;
+  --accent-deep: #B5603F;
+
+  /* Agent Sidebar Colors */
+  --agent-bg: #E6E4D9;
+  --agent-hover: #D6D4C8;
+  --agent-active: #D97757;
+
+  /* Status Colors - Adjusted for light backgrounds */
+  --status-success: #059669;
+  --status-error: #dc2626;
+  --status-warning: #d97706;
+  --status-info: #2563eb;
+  --status-debug: #7c3aed;
+
+  /* Border & Divider */
+  --border-color: #D6D4C8;
+  --border-light: #C8C6BA;
+  --divider: #E6E4D9;
+
+  /* Chat Bubbles */
+  --chat-user-bg: #D6D4C8;
+  --chat-orch-bg: #E6E4D9;
+  --chat-input-bg: #FFFFFF;
+
+  /* Shadows - Softer for light theme */
+  --shadow-sm: 0 1px 2px rgba(25, 25, 25, 0.05);
+  --shadow-md: 0 4px 12px rgba(25, 25, 25, 0.08);
+  --shadow-lg: 0 12px 40px -12px rgba(217, 119, 87, 0.15);
+
+  /* Typography - GB Automation brand fonts */
+  --font-headline: 'Newsreader', Georgia, serif;
+  --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Effects */
+  --glass-bg: rgba(243, 241, 231, 0.85);
+  --glass-border: rgba(25, 25, 25, 0.08);
+  --glass-blur: blur(16px);
+
+  /* Theme-specific focus ring */
+  --focus-ring: rgba(217, 119, 87, 0.2);
+
+  /* Code styling */
+  --code-bg: rgba(217, 119, 87, 0.1);
+  --code-border: rgba(217, 119, 87, 0.2);
+  --code-block-bg: rgba(25, 25, 25, 0.04);
+
+  /* Blockquote styling */
+  --blockquote-bg: rgba(217, 119, 87, 0.05);
+
+  /* Selection */
+  --selection-bg: #D97757;
+  --selection-text: white;
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THEME-SPECIFIC OVERRIDES
+   ═══════════════════════════════════════════════════════════ */
+
+/* Selection color */
+::selection {
+  background: var(--selection-bg);
+  color: var(--selection-text);
+}
+
+/* GB Automation - Headlines use serif font */
+[data-theme="gb-automation"] h1,
+[data-theme="gb-automation"] h2,
+[data-theme="gb-automation"] h3,
+[data-theme="gb-automation"] .header-title h1 {
+  font-family: var(--font-headline);
+}
+
+/* GB Automation - Body uses Inter */
+[data-theme="gb-automation"] body,
+[data-theme="gb-automation"] p,
+[data-theme="gb-automation"] span,
+[data-theme="gb-automation"] li,
+[data-theme="gb-automation"] button {
+  font-family: var(--font-body);
+}
+
+/* GB Automation - Scrollbar */
+[data-theme="gb-automation"] ::-webkit-scrollbar-track {
+  background: var(--bg-secondary);
+}
+
+[data-theme="gb-automation"] ::-webkit-scrollbar-thumb {
+  background: var(--border-color);
+}
+
+[data-theme="gb-automation"] ::-webkit-scrollbar-thumb:hover {
+  background: var(--border-light);
+}
+
+/* GB Automation - Code styling */
+[data-theme="gb-automation"] .message-content code,
+[data-theme="gb-automation"] .thinking-text code {
+  background: var(--code-bg);
+  color: var(--accent-primary);
+  border: 1px solid var(--code-border);
+}
+
+[data-theme="gb-automation"] .message-content pre,
+[data-theme="gb-automation"] .thinking-text pre {
+  background: var(--code-block-bg);
+  border: 1px solid var(--border-color);
+}
+
+/* GB Automation - Strong text */
+[data-theme="gb-automation"] .message-content strong,
+[data-theme="gb-automation"] .thinking-text strong {
+  color: var(--accent-primary);
+  text-shadow: none;
+}
+
+/* GB Automation - Blockquote */
+[data-theme="gb-automation"] .message-content blockquote,
+[data-theme="gb-automation"] .thinking-text blockquote {
+  border-left-color: var(--accent-primary);
+  background: var(--blockquote-bg);
+}
+
+/* GB Automation - Links */
+[data-theme="gb-automation"] .message-content a,
+[data-theme="gb-automation"] .thinking-text a {
+  color: var(--accent-primary);
+}
+
+[data-theme="gb-automation"] .message-content a:hover,
+[data-theme="gb-automation"] .thinking-text a:hover {
+  color: var(--accent-hover);
+  border-bottom-color: var(--accent-hover);
+}
+
+/* GB Automation - Table headers */
+[data-theme="gb-automation"] .message-content th,
+[data-theme="gb-automation"] .thinking-text th {
+  background: var(--bg-tertiary);
+  color: var(--accent-primary);
+}
+
+/* GB Automation - Even table rows */
+[data-theme="gb-automation"] .message-content tr:nth-child(even),
+[data-theme="gb-automation"] .thinking-text tr:nth-child(even) {
+  background: rgba(25, 25, 25, 0.02);
+}
+
+/* GB Automation - Headings in markdown */
+[data-theme="gb-automation"] .message-content h1,
+[data-theme="gb-automation"] .thinking-text h1,
+[data-theme="gb-automation"] .message-content h2,
+[data-theme="gb-automation"] .thinking-text h2 {
+  font-family: var(--font-headline);
+  color: var(--accent-primary);
+}
+
+/* GB Automation - Focus states */
+[data-theme="gb-automation"] input:focus,
+[data-theme="gb-automation"] textarea:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--focus-ring);
+}
+
+/* GB Automation - Active button glow */
+[data-theme="gb-automation"] .btn-prompt.active,
+[data-theme="gb-automation"] .view-mode-btn.active {
+  box-shadow: 0 0 10px rgba(217, 119, 87, 0.3);
+}
+
+/* GB Automation - Spinner */
+[data-theme="gb-automation"] .spinner {
+  border-top-color: var(--accent-primary);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   GB AUTOMATION SPECIAL EFFECTS
+   ═══════════════════════════════════════════════════════════ */
+
+/* CSS Custom Property for gradient animation */
+@property --gradient-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Glass Panel Effect */
+.glass-panel {
+  background: var(--glass-bg);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
+  border: 1px solid var(--glass-border);
+  border-radius: 12px;
+  transition: all 0.4s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Rotating Gradient Border Effect (signature GB Automation effect) */
+.rotating-border {
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.rotating-border::before {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  background: conic-gradient(
+    from var(--gradient-angle),
+    transparent 20%,
+    var(--accent-primary) 50%,
+    transparent 80%
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  z-index: -1;
+}
+
+.rotating-border:hover::before {
+  opacity: 1;
+  animation: border-spin 3s linear infinite;
+}
+
+.rotating-border:hover {
+  transform: translateY(-4px);
+  box-shadow: var(--shadow-lg);
+}
+
+@keyframes border-spin {
+  from { --gradient-angle: 0deg; }
+  to { --gradient-angle: 360deg; }
+}
+
+/* Lift Effect */
+.lift-effect {
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.lift-effect:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-md);
+}
+
+/* Mini Lift (for smaller elements) */
+.mini-lift {
+  transition: transform 0.2s ease-out;
+}
+
+.mini-lift:hover {
+  transform: translateY(-2px);
+}
+
+/* ═══════════════════════════════════════════════════════════
+   THEME TRANSITION
+   ═══════════════════════════════════════════════════════════ */
+
+/* Smooth transition when switching themes */
+html {
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+html * {
+  transition: background-color 0.3s ease,
+              color 0.3s ease,
+              border-color 0.3s ease,
+              box-shadow 0.3s ease;
+}
+
+/* Disable transitions during theme initialization to prevent flash */
+html.theme-transitioning * {
+  transition: none !important;
+}

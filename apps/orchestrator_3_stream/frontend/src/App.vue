@@ -47,6 +47,12 @@
       :visible="store.commandInputVisible"
       @send="handleSendMessage"
     />
+
+    <!-- Settings Modal -->
+    <SettingsModal
+      :visible="store.settingsModalVisible"
+      @close="store.hideSettingsModal"
+    />
   </div>
 </template>
 
@@ -58,6 +64,7 @@ import EventStream from './components/EventStream.vue'
 import AdwSwimlanes from './components/AdwSwimlanes.vue'
 import OrchestratorChat from './components/OrchestratorChat.vue'
 import GlobalCommandInput from './components/GlobalCommandInput.vue'
+import SettingsModal from './components/SettingsModal.vue'
 import { useOrchestratorStore } from './stores/orchestratorStore'
 import { useKeyboardShortcuts } from './composables/useKeyboardShortcuts'
 

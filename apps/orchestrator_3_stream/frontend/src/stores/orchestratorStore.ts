@@ -25,7 +25,9 @@ import type {
   AiDeveloperWorkflow,
   AdwEvent,
   AdwStepSummary,
-  ViewMode
+  ViewMode,
+  // Settings Types
+  HookSettings
 } from '../types'
 import * as chatService from '../services/chatService'
 import * as agentService from '../services/agentService'
@@ -110,6 +112,21 @@ export const useOrchestratorStore = defineStore('orchestrator', () => {
   // ADW loading states
   const adwsLoading = ref<boolean>(false)
   const adwEventsLoading = ref<boolean>(false)
+
+  // ═══════════════════════════════════════════════════════════
+  // SETTINGS STATE
+  // ═══════════════════════════════════════════════════════════
+
+  // Settings modal visibility
+  const settingsModalVisible = ref<boolean>(false)
+
+  // Hook settings (synced with backend)
+  const hookSettings = ref<HookSettings>({
+    ttsNotificationsEnabled: true
+  })
+
+  // Settings loading state
+  const settingsLoading = ref<boolean>(false)
 
   // ═══════════════════════════════════════════════════════════
   // GETTERS
@@ -694,6 +711,75 @@ export const useOrchestratorStore = defineStore('orchestrator', () => {
   }
 
   // ═══════════════════════════════════════════════════════════
+  // ACTIONS - SETTINGS
+  // ═══════════════════════════════════════════════════════════
+
+  /**
+   * Toggle settings modal visibility
+   */
+  function toggleSettingsModal() {
+    settingsModalVisible.value = !settingsModalVisible.value
+    // Load settings when opening modal
+    if (settingsModalVisible.value) {
+      loadHookSettings()
+    }
+  }
+
+  /**
+   * Show settings modal
+   */
+  function showSettingsModal() {
+    settingsModalVisible.value = true
+    loadHookSettings()
+  }
+
+  /**
+   * Hide settings modal
+   */
+  function hideSettingsModal() {
+    settingsModalVisible.value = false
+  }
+
+  /**
+   * Load hook settings from backend
+   */
+  async function loadHookSettings() {
+    try {
+      settingsLoading.value = true
+      const response = await chatService.getHookSettings()
+      if (response.status === 'success' && response.settings) {
+        hookSettings.value = response.settings
+        console.log('Hook settings loaded:', hookSettings.value)
+      }
+    } catch (error) {
+      console.error('Failed to load hook settings:', error)
+    } finally {
+      settingsLoading.value = false
+    }
+  }
+
+  /**
+   * Update a hook setting
+   */
+  async function updateHookSetting(key: keyof HookSettings, value: boolean) {
+    try {
+      settingsLoading.value = true
+      const updatedSettings = { ...hookSettings.value, [key]: value }
+      const response = await chatService.updateHookSettings(updatedSettings)
+      if (response.status === 'success' && response.settings) {
+        hookSettings.value = response.settings
+        console.log('Hook settings updated:', hookSettings.value)
+      }
+    } catch (error) {
+      console.error('Failed to update hook setting:', error)
+      // Revert optimistic update on error
+      await loadHookSettings()
+    } finally {
+      settingsLoading.value = false
+    }
+  }
+
+  // ═══════════════════════════════════════════════════════════
   // ACTIONS - WEBSOCKET
   // ═══════════════════════════════════════════════════════════
 
@@ -806,6 +892,23 @@ export const useOrchestratorStore = defineStore('orchestrator', () => {
       clearTimeout(autocompleteLoadingTimeout)
       autocompleteLoadingTimeout = null
     }
+  }
+
+  /**
+   * Reconnect WebSocket - useful when connection drops
+   * Disconnects existing connection and establishes a new one
+   */
+  function reconnectWebSocket() {
+    console.log('Manual WebSocket reconnection requested...')
+
+    // First disconnect cleanly
+    disconnectWebSocket()
+
+    // Small delay to ensure clean disconnect
+    setTimeout(() => {
+      connectWebSocket()
+      console.log('WebSocket reconnection initiated')
+    }, 500)
   }
 
   function handleChatStream(chunk: string, isComplete: boolean) {
@@ -1477,6 +1580,10 @@ export const useOrchestratorStore = defineStore('orchestrator', () => {
     allAdwEventsByStep,
     adwsLoading,
     adwEventsLoading,
+    // Settings State
+    settingsModalVisible,
+    hookSettings,
+    settingsLoading,
 
     // Getters
     activeAgents,
@@ -1520,6 +1627,7 @@ export const useOrchestratorStore = defineStore('orchestrator', () => {
     clearAutocomplete,
     connectWebSocket,
     disconnectWebSocket,
+    reconnectWebSocket,
     handleWebSocketMessage,
     initialize,
 
@@ -1540,6 +1648,13 @@ export const useOrchestratorStore = defineStore('orchestrator', () => {
     toggleViewMode,
     fetchAdws,
     selectAdw,
-    fetchAdwEvents
+    fetchAdwEvents,
+
+    // Settings Actions
+    toggleSettingsModal,
+    showSettingsModal,
+    hideSettingsModal,
+    loadHookSettings,
+    updateHookSetting
   }
 })

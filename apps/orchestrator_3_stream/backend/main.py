@@ -228,6 +228,92 @@ async def health_check():
     }
 
 
+# ═══════════════════════════════════════════════════════════
+# SETTINGS ENDPOINTS
+# ═══════════════════════════════════════════════════════════
+
+# Hook settings file path (shared with Claude hooks)
+HOOK_SETTINGS_PATH = Path.home() / ".claude" / "hook_settings.json"
+
+# Default hook settings
+DEFAULT_HOOK_SETTINGS = {
+    "ttsNotificationsEnabled": True
+}
+
+
+class HookSettingsUpdate(BaseModel):
+    """Request model for updating hook settings"""
+    settings: Dict[str, Any]
+
+
+def load_hook_settings() -> Dict[str, Any]:
+    """Load hook settings from JSON file"""
+    try:
+        if HOOK_SETTINGS_PATH.exists():
+            return json.loads(HOOK_SETTINGS_PATH.read_text())
+    except Exception as e:
+        logger.error(f"Failed to load hook settings: {e}")
+    return DEFAULT_HOOK_SETTINGS.copy()
+
+
+def save_hook_settings(settings: Dict[str, Any]) -> Dict[str, Any]:
+    """Save hook settings to JSON file"""
+    try:
+        HOOK_SETTINGS_PATH.parent.mkdir(parents=True, exist_ok=True)
+        # Merge with defaults to ensure all keys exist
+        merged = {**DEFAULT_HOOK_SETTINGS, **settings}
+        HOOK_SETTINGS_PATH.write_text(json.dumps(merged, indent=2))
+        return merged
+    except Exception as e:
+        logger.error(f"Failed to save hook settings: {e}")
+        raise
+
+
+@app.get("/settings")
+async def get_settings():
+    """
+    Get hook settings.
+
+    Returns:
+        - status: success/error
+        - settings: Current hook settings
+    """
+    try:
+        logger.http_request("GET", "/settings")
+        settings = load_hook_settings()
+        logger.http_request("GET", "/settings", 200)
+        return {"status": "success", "settings": settings}
+    except Exception as e:
+        logger.error(f"Failed to get settings: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+@app.post("/settings")
+async def update_settings(request: HookSettingsUpdate):
+    """
+    Update hook settings.
+
+    Args:
+        request: HookSettingsUpdate with settings dict
+
+    Returns:
+        - status: success/error
+        - settings: Updated hook settings
+    """
+    try:
+        logger.http_request("POST", "/settings")
+        # Load current settings and merge with updates
+        current = load_hook_settings()
+        updated = {**current, **request.settings}
+        saved = save_hook_settings(updated)
+        logger.http_request("POST", "/settings", 200)
+        logger.info(f"Hook settings updated: {saved}")
+        return {"status": "success", "settings": saved}
+    except Exception as e:
+        logger.error(f"Failed to update settings: {e}")
+        raise HTTPException(status_code=500, detail=str(e))
+
+
 @app.get("/get_orchestrator")
 async def get_orchestrator_info():
     """

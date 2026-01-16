@@ -1,10 +1,20 @@
-orchestrator_agent_id: 4102d5f9-f8e1-44df-9449-ffdb9e05159c
-completion_agent_id: 0c799f8d-5467-484e-a0b7-db426834bd27
+orchestrator_agent_id: e7fc2171-cc9d-4164-a5ca-8b31baf45e48
+completion_agent_id: 421292ce-20d5-45bb-91c4-37ad268a7af3
 previous_completions:
-- completion_type: autocomplete
-  user_input_before_completion: /question how does this directory suggest to work
-    with hooks?
-  autocomplete_item: about orchestrator system
-  reasoning: User is asking about directory structure and hooks; suggesting broader
-    context about the orchestrator system would provide comprehensive understanding
+- completion_type: none
+  user_input_on_enter: lets create a post-tool hook that checks for changes to files
+    in any .claude folder. if its an edit or new agent, hook or anything that is tracked
+    in obsidian then we need to sync it to obsidian by following proper formats. we
+    were working in obsidian yesterday with the mtg images and other enhancements.
+    can you try and find that? "C:\Users\gblac\.claude\history.jsonl"
   order: 1
+- completion_type: none
+  user_input_on_enter: that plan looks good - hooks should also have mtg art. show
+    me a dry run example
+  order: 2
+- completion_type: none
+  user_input_on_enter: ok lets implement it.
+  order: 3
+- completion_type: none
+  user_input_on_enter: continue.. we may have been cut off
+  order: 4

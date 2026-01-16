@@ -4,7 +4,12 @@
       <div class="header-title">
         <h1>MULTI-AGENT ORCHESTRATION</h1>
         <div class="header-subtitle-group">
-          <div class="connection-status">
+          <div
+            class="connection-status"
+            :class="{ clickable: !store.isConnected }"
+            @click="!store.isConnected && store.reconnectWebSocket()"
+            :title="store.isConnected ? 'WebSocket connected' : 'Click to reconnect'"
+          >
             <span
               class="status-indicator"
               :class="{ online: store.isConnected }"
@@ -12,6 +17,13 @@
             <span class="status-text">{{
               store.isConnected ? "Connected" : "Disconnected"
             }}</span>
+            <button
+              v-if="!store.isConnected"
+              class="btn-reconnect"
+              @click.stop="store.reconnectWebSocket()"
+            >
+              Reconnect
+            </button>
           </div>
         </div>
       </div>
@@ -40,6 +52,18 @@
         </div>
 
         <div class="header-actions">
+          <button
+            class="settings-btn"
+            :class="{ active: store.settingsModalVisible }"
+            @click="store.toggleSettingsModal"
+            title="Settings (Cmd+,)"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="3"></circle>
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+            </svg>
+          </button>
+          <ThemeToggle />
           <div
             class="view-mode-switcher"
             title="Toggle view mode (Cmd+J / Ctrl+J)"
@@ -81,6 +105,7 @@
 import { onMounted, onUnmounted } from "vue";
 import { useHeaderBar } from "../composables/useHeaderBar";
 import { useOrchestratorStore } from "../stores/orchestratorStore";
+import ThemeToggle from "./ThemeToggle.vue";
 
 // Use header bar composable for state management
 const headerBar = useHeaderBar();
@@ -231,6 +256,39 @@ onUnmounted(() => {
   font-weight: 500;
 }
 
+.connection-status.clickable {
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  margin-left: calc(var(--spacing-md) * -1);
+  padding-left: var(--spacing-md);
+  transition: background 0.2s ease;
+}
+
+.connection-status.clickable:hover {
+  background: var(--bg-tertiary);
+}
+
+.btn-reconnect {
+  margin-left: var(--spacing-sm);
+  padding: 0.25rem 0.5rem;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.025em;
+  border-radius: 4px;
+  background: var(--accent-primary);
+  color: white;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.btn-reconnect:hover {
+  background: var(--accent-secondary);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+}
+
 .header-right {
   display: flex;
   align-items: center;
@@ -247,6 +305,45 @@ onUnmounted(() => {
   gap: var(--spacing-sm);
   padding-left: var(--spacing-xl);
   border-left: 1px solid var(--border-color);
+  align-items: center;
+}
+
+/* Settings Button */
+.settings-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  background: var(--bg-tertiary);
+  border: 1px solid var(--border-color);
+  border-radius: 6px;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.settings-btn:hover {
+  background: var(--bg-quaternary);
+  color: var(--text-primary);
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+
+.settings-btn.active {
+  background: var(--accent-primary);
+  color: white;
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 10px rgba(6, 182, 212, 0.3);
+}
+
+.settings-btn svg {
+  transition: transform 0.3s ease;
+}
+
+.settings-btn:hover svg {
+  transform: rotate(45deg);
 }
 
 .stat-item {
